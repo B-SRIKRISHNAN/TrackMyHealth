@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrackMySugr - AI Glycemic Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- FontAwesome Icons for Dashboard layout -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="logo-section">
+        <div class="logo-icon">S</div>
+        <div class="logo-text">
+          <h1>TrackMySugr</h1>
+          <p>AI Metabolic Companion</p>
+        </div>
+      </div>
+      
+      <ul class="nav-links">
+        <li class="nav-item active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Dashboard</span>
+        </li>
+        <li class="nav-item" data-tab="log-meal">
+          <i class="fa-solid fa-utensils"></i>
+          <span>Log Meal</span>
+        </li>
+        <li class="nav-item" data-tab="log-readings">
+          <i class="fa-solid fa-notes-medical"></i>
+          <span>Log Readings</span>
+        </li>
+        <li class="nav-item" data-tab="craving-helper">
+          <i class="fa-solid fa-cookie-bite"></i>
+          <span>Craving Helper</span>
+        </li>
+        <li class="nav-item" data-tab="settings">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Settings</span>
+        </li>
+      </ul>
+      
+      <!-- Google SSO Authentication Simulator Panel -->
+      <div class="user-profile" id="user-profile-section">
+        <button class="auth-btn" id="login-btn">
+          <i class="fa-brands fa-google"></i>
+          <span>Login with Google</span>
+        </button>
+      </div>
+    </aside>
+    
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Dashboard View -->
+      <section class="tab-view active" id="dashboard-view">
+        <div class="view-header">
+          <h2>Metabolic Dashboard</h2>
+          <p>Real-time overview of your daily stats, target parameters, and glucose trends.</p>
+        </div>
+        
+        <!-- Metrics Row -->
+        <div class="dashboard-metrics">
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Calories Consumed</span>
+              <i class="fa-solid fa-fire metric-icon"></i>
+            </div>
+            <div class="metric-value-container">
+              <span class="metric-value" id="val-calories">0</span>
+              <span class="metric-unit" id="unit-calories">/ 2000 kcal</span>
+            </div>
+            <div class="metric-progress-bar">
+              <div class="metric-progress-fill" id="progress-calories"></div>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Carbohydrates</span>
+              <i class="fa-solid fa-wheat-awn metric-icon"></i>
+            </div>
+            <div class="metric-value-container">
+              <span class="metric-value" id="val-carbs">0</span>
+              <span class="metric-unit" id="unit-carbs">/ 150 g</span>
+            </div>
+            <div class="metric-progress-bar">
+              <div class="metric-progress-fill" id="progress-carbs"></div>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Active Insulin (IOB)</span>
+              <i class="fa-solid fa-syringe metric-icon"></i>
+            </div>
+            <div class="metric-value-container">
+              <span class="metric-value" id="val-insulin">0.0</span>
+              <span class="metric-unit">Units Active</span>
+            </div>
+            <div class="metric-progress-bar" style="background-color: transparent;">
+              <p style="font-size: 0.75rem; color: var(--text-muted);" id="val-insulin-time">No active bolus</p>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title">Daily Steps</span>
+              <i class="fa-solid fa-shoe-prints metric-icon"></i>
+            </div>
+            <div class="metric-value-container">
+              <span class="metric-value" id="val-steps">0</span>
+              <span class="metric-unit">steps</span>
+            </div>
+            <div class="metric-progress-bar">
+              <div class="metric-progress-fill" id="progress-steps" style="background: linear-gradient(to right, #f59e0b, #10b981);"></div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- SVG Glucose Graph -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title-section">
+              <h3>24-Hour Blood Sugar Trend</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted);">Interactive glucose telemetry mapping</p>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <span class="legend-color hyper"></span><span>Hyper (>140)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color target"></span><span>Target (70-140)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color hypo"></span><span>Hypo (<70)</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="chart-container" id="chart-container">
+            <svg class="chart-svg" id="glucose-chart" viewBox="0 0 800 320" preserveAspectRatio="none">
+              <!-- Background grid and dynamic elements rendered via JS -->
+            </svg>
+          </div>
+        </div>
+        
+        <!-- Logs List Table -->
+        <div class="logs-card">
+          <h3>Recent Activity Logs</h3>
+          <div class="table-responsive">
+            <table class="logs-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Log Type</th>
+                  <th>Value / Description</th>
+                  <th>Impact / Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="logs-table-body">
+                <!-- Dynamically loaded rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Log Meal View -->
+      <section class="tab-view" id="log-meal-view">
+        <div class="view-header">
+          <h2>Log Meal with AI</h2>
+          <p>Upload pictures of your meal. Our model-agnostic AI parses items, weights, and nutrients.</p>
+        </div>
+        
+        <!-- Drag Box -->
+        <div class="upload-container" id="meal-dropzone">
+          <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+          <h4>Drag and drop your meal pictures here</h4>
+          <p>Or click to select files from your computer (Supports JPG, PNG - Max 3 images)</p>
+          <input type="file" id="meal-file-input" style="display: none;" multiple accept="image/*">
+          
+          <div class="image-preview-grid" id="image-preview-grid"></div>
+        </div>
+        
+        <!-- Loading Stage -->
+        <div class="ai-processing-drawer" id="ai-loading-drawer" style="display: none;">
+          <div class="spinner"></div>
+          <h3>AI Analysis in Progress...</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;" id="ai-loading-text">
+            Preprocessing images & estimating portion volumes...
+          </p>
+        </div>
+        
+        <!-- Result Edit Box -->
+        <div class="ai-results-drawer" id="ai-results-drawer" style="display: none;">
+          <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+            <span>AI Estimation Results</span>
+            <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);" id="ai-model-used">Model: Gemini Flash</span>
+          </h3>
+          
+          <div class="ai-meal-grid">
+            <div class="food-items-editor">
+              <p style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Parsed Items (Edit weights if misidentified):</p>
+              <div id="food-items-list-container">
+                <!-- Dynamic food list rows -->
+              </div>
+            </div>
+            
+            <div class="meal-totals-card">
+              <h4>Nutrient Summary</h4>
+              <div class="total-row">
+                <span>Calories:</span>
+                <span id="summary-calories" style="font-weight: 600;">0 kcal</span>
+              </div>
+              <div class="total-row">
+                <span>Carbohydrates:</span>
+                <span id="summary-carbs" style="font-weight: 600;">0 g</span>
+              </div>
+              <div class="total-row">
+                <span>Proteins:</span>
+                <span id="summary-protein" style="font-weight: 600;">0 g</span>
+              </div>
+              <div class="total-row">
+                <span>Fats:</span>
+                <span id="summary-fats" style="font-weight: 600;">0 g</span>
+              </div>
+              
+              <button class="btn-submit" id="btn-save-meal" style="margin-top: 1.5rem;">
+                <i class="fa-solid fa-check"></i> Save Meal to Logs
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Log Readings View -->
+      <section class="tab-view" id="log-readings-view">
+        <div class="view-header">
+          <h2>Log Health Telemetry</h2>
+          <p>Record your sugar readings, physical steps, and medication dosages to database sync.</p>
+        </div>
+        
+        <div class="form-grid">
+          
+          <!-- Blood Sugar Form -->
+          <div class="form-card">
+            <h3><i class="fa-solid fa-droplet" style="color: var(--red-hypo);"></i> Blood Glucose</h3>
+            <form id="glucose-form" onsubmit="return false;">
+              <div class="form-group">
+                <label for="glucose-reading">Reading Level (mg/dL)</label>
+                <input type="number" id="glucose-reading" class="input-control" placeholder="e.g. 110" min="20" max="600" required>
+              </div>
+              
+              <div class="form-group">
+                <label>Time Context</label>
+                <div class="tag-group" id="glucose-tags">
+                  <div class="tag-btn active" data-context="fasting">Fasting</div>
+                  <div class="tag-btn" data-context="pre-meal">Pre-Meal</div>
+                  <div class="tag-btn" data-context="post-meal">Post-Meal</div>
+                  <div class="tag-btn" data-context="bedtime">Bedtime</div>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="glucose-time">Time Collected</label>
+                <input type="datetime-local" id="glucose-time" class="input-control" required>
+              </div>
+              
+              <button type="submit" class="btn-submit" id="btn-save-glucose">
+                <i class="fa-solid fa-plus"></i> Log Glucose Level
+              </button>
+            </form>
+          </div>
+          
+          <!-- Meds & Insulin Form -->
+          <div class="form-card">
+            <h3><i class="fa-solid fa-pills" style="color: #a855f7;"></i> Medicines & Insulin</h3>
+            <form id="meds-form" onsubmit="return false;">
+              <div class="form-group">
+                <label for="med-type">Medication Category</label>
+                <select id="med-type" class="input-control">
+                  <option value="insulin_rapid">Rapid-Acting Insulin (Bolus)</option>
+                  <option value="insulin_long">Long-Acting Insulin (Basal)</option>
+                  <option value="oral_medication">Oral Tablet (e.g. Glycomet)</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="med-name">Medication Name</label>
+                <input type="text" id="med-name" class="input-control" placeholder="e.g. Humalog, Metformin, Glycomet" required>
+              </div>
+              
+              <div class="form-group">
+                <label for="med-dosage">Dosage Amount</label>
+                <input type="number" id="med-dosage" class="input-control" placeholder="e.g. 6 (units) or 500 (mg)" step="0.1" min="0.1" required>
+              </div>
+              
+              <div class="form-group">
+                <label for="med-time">Time Administered</label>
+                <input type="datetime-local" id="med-time" class="input-control" required>
+              </div>
+              
+              <button type="submit" class="btn-submit" id="btn-save-meds">
+                <i class="fa-solid fa-plus"></i> Log Medication
+              </button>
+            </form>
+          </div>
+          
+          <!-- Step Counter Form -->
+          <div class="form-card">
+            <h3><i class="fa-solid fa-shoe-prints" style="color: var(--orange-hyper);"></i> Step Count</h3>
+            <form id="steps-form" onsubmit="return false;">
+              <div class="form-group">
+                <label for="steps-count">Steps Counted</label>
+                <input type="number" id="steps-count" class="input-control" placeholder="e.g. 5000" min="0" max="100000" required>
+              </div>
+              
+              <div class="form-group">
+                <label for="steps-time">Timestamp</label>
+                <input type="datetime-local" id="steps-time" class="input-control" required>
+              </div>
+              
+              <button type="submit" class="btn-submit" id="btn-save-steps">
+                <i class="fa-solid fa-plus"></i> Log Step Count
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Craving Helper View -->
+      <section class="tab-view" id="craving-helper-view">
+        <div class="view-header">
+          <h2>Predictive Portion Advisor ("Craving Helper")</h2>
+          <p>Satisfy your cravings safely. Solves safe portion sizes taking into account current blood sugar, active IOB, steps, and oral meds.</p>
+        </div>
+        
+        <div class="craving-flex">
+          <div class="form-card">
+            <h3><i class="fa-solid fa-cookie-bite" style="color: var(--primary);"></i> Ingestion Calculator</h3>
+            <form id="craving-form" onsubmit="return false;">
+              <div class="form-group">
+                <label for="craving-item">What are you craving?</label>
+                <select id="craving-item" class="input-control">
+                  <option value="milk_chocolate">Milk Chocolate (55g Carbs/100g, GI: 0.6)</option>
+                  <option value="dark_chocolate">Dark Chocolate (35g Carbs/100g, GI: 0.4)</option>
+                  <option value="pizza">Pizza Slice (30g Carbs/100g, GI: 0.8)</option>
+                  <option value="white_bread">White Bread Slice (50g Carbs/100g, GI: 1.0)</option>
+                  <option value="apple">Apple (14g Carbs/100g, GI: 0.35)</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="craving-current-sugar">Current Blood Glucose (mg/dL)</label>
+                <input type="number" id="craving-current-sugar" class="input-control" placeholder="e.g. 100" min="40" max="400" required>
+              </div>
+              
+              <div class="form-group">
+                <label for="craving-steps">Today's Step Count</label>
+                <input type="number" id="craving-steps" class="input-control" placeholder="Loaded automatically" min="0">
+              </div>
+              
+              <button type="submit" class="btn-submit" id="btn-calculate-craving">
+                <i class="fa-solid fa-calculator"></i> Estimate Safe Portion
+              </button>
+            </form>
+          </div>
+          
+          <div class="craving-result-card" id="craving-result-card">
+            <div style="text-align: center;">
+              <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> Sizing Recommendation</h3>
+            </div>
+            
+            <div class="portion-output-wrapper">
+              <div class="portion-grams" id="craving-output-grams">0g</div>
+              <div class="portion-label">Recommended Safe Intake</div>
+            </div>
+            
+            <div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem;" id="craving-output-details">
+              Submit the calculator to estimate portion recommendations. CSF: 2.0 mg/dL per carb.
+            </div>
+            
+            <!-- Warning Banner -->
+            <div class="warning-banner" id="craving-warning-banner" style="display: none;">
+              <!-- Dynamic alert text -->
+            </div>
+            
+            <p style="font-size: 0.7rem; color: var(--text-muted); text-align: center; margin-top: 1rem; border-top: 1px solid var(--border-slate); padding-top: 0.75rem;">
+              *Disclaimer: Educational estimator. Does not substitute medical advice.
+            </p>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Settings Tab -->
+      <section class="tab-view" id="settings-view">
+        <div class="view-header">
+          <h2>System Settings & SLO Monitor</h2>
+          <p>Manage your health benchmarks, templates, and track agent telemetry metrics.</p>
+        </div>
+        
+        <div class="form-grid" style="grid-template-columns: 2fr 1.5fr;">
+          <div class="form-card">
+            <h3><i class="fa-solid fa-gear" style="color: var(--primary);"></i> Settings Configuration</h3>
+            
+            <div class="settings-section">
+              <h4>Benchmark Templates</h4>
+              <div class="template-grid">
+                <div class="template-card active" data-template="type-2">
+                  <h5>ADA Type 2</h5>
+                  <p>Fasting &lt; 100 mg/dL</p>
+                  <p>Post-Meal &lt; 140 mg/dL</p>
+                </div>
+                <div class="template-card" data-template="gestational">
+                  <h5>Gestational</h5>
+                  <p>Fasting &lt; 95 mg/dL</p>
+                  <p>Post-Meal &lt; 120 mg/dL</p>
+                </div>
+                <div class="template-card" data-template="low-carb">
+                  <h5>Low-Carb</h5>
+                  <p>Carbs &lt; 50g / day</p>
+                  <p>Calories &lt; 1800 kcal</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="settings-section" style="border-top: 1px solid var(--border-slate); padding-top: 1.5rem;">
+              <h4>Custom Benchmarks</h4>
+              <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0;">
+                <div class="form-group">
+                  <label for="bench-fasting">Glucose Fasting Target</label>
+                  <input type="number" id="bench-fasting" class="input-control" value="100">
+                </div>
+                <div class="form-group">
+                  <label for="bench-postmeal">Glucose Post-Meal Target</label>
+                  <input type="number" id="bench-postmeal" class="input-control" value="140">
+                </div>
+                <div class="form-group">
+                  <label for="bench-calories">Daily Calorie Cap</label>
+                  <input type="number" id="bench-calories" class="input-control" value="2000">
+                </div>
+                <div class="form-group">
+                  <label for="bench-carbs">Daily Carbohydrate Cap</label>
+                  <input type="number" id="bench-carbs" class="input-control" value="150">
+                </div>
+              </div>
+              <button class="btn-submit" id="btn-save-benchmarks" style="margin-top: 1rem; width: fit-content; padding: 0.85rem 2rem;">
+                Save Target Benchmarks
+              </button>
+            </div>
+            
+            <div class="settings-section" style="border-top: 1px solid var(--border-slate); padding-top: 1.5rem;">
+              <h4>API Key Configuration</h4>
+              <div class="form-group">
+                <label for="settings-api-key">Your Gemini API Key</label>
+                <input type="password" id="settings-api-key" class="input-control" placeholder="Enter key (stored locally)">
+              </div>
+              <button class="btn-submit" id="btn-save-api-key" style="width: fit-content; padding: 0.85rem 2rem;">
+                Save Key
+              </button>
+            </div>
+
+            <!-- Single Paragraph Medical Report Mock -->
+            <div class="settings-section" style="border-top: 1px solid var(--border-slate); padding-top: 1.5rem;">
+              <h4>Report Stub (Single-Paragraph Report)</h4>
+              <div class="form-group">
+                <button class="btn-submit" id="btn-generate-report" style="width: fit-content; padding: 0.85rem 2rem; background: linear-gradient(135deg, var(--green-target), #34d399);">
+                  <i class="fa-solid fa-file-pdf"></i> Generate Mock Email Report
+                </button>
+              </div>
+              <div id="mock-report-display" class="portion-output-wrapper" style="display: none; text-align: left; font-size: 0.9rem; line-height: 1.5; color: var(--text-light); background-color: var(--bg-dark);">
+                <!-- Dynamic text report -->
+              </div>
+            </div>
+          </div>
+          
+          <!-- Telemetry monitoring card -->
+          <div class="form-card" style="height: fit-content;">
+            <h3 style="color: var(--green-target);"><i class="fa-solid fa-gauge-high"></i> Local SLO Monitor</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem;">Real-time agent performance relative to targets.</p>
+            
+            <table class="telemetry-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>SLO Target</th>
+                  <th>Current</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Availability</td>
+                  <td>&gt; 95.0%</td>
+                  <td id="telemetry-availability">100%</td>
+                  <td><span class="slo-badge passed" id="telemetry-availability-status">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>p95 Latency</td>
+                  <td>&lt; 4.0s</td>
+                  <td id="telemetry-latency">0.0s</td>
+                  <td><span class="slo-badge passed" id="telemetry-latency-status">PASS</span></td>
+                </tr>
+                <tr>
+                  <td>Total Traces</td>
+                  <td>-</td>
+                  <td id="telemetry-count">0</td>
+                  <td><span class="slo-badge passed">ACTIVE</span></td>
+                </tr>
+              </tbody>
+            </table>
+            
+            <button class="btn-submit" id="btn-reset-telemetry" style="margin-top: 1.5rem; background: transparent; border: 1px solid var(--border-slate); color: var(--text-muted); box-shadow: none;">
+              Reset Telemetry logs
+            </button>
+          </div>
+        </div>
+      </section>
+      
+    </main>
+  </div>
+  
+  <!-- Toast Notification Wrapper -->
+  <div class="toast" id="toast-notification">
+    <i class="fa-solid fa-circle-check" id="toast-icon"></i>
+    <span id="toast-message">Task logged successfully!</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
