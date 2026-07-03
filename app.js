@@ -387,6 +387,7 @@ class ViewController {
   init() {
     this._setupNavbar();
     this._setupAuth();
+    this._setupLandingAuth();
     this._setupForms();
     this._setupLogMeal();
     this._setupSettings();
@@ -427,11 +428,47 @@ class ViewController {
           avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
         };
         this.showToast("Logged in successfully with Google SSO!", "success");
+        this.renderAll();
       } else if (logoutBtn) {
         this.currentUser = null;
         this.showToast("Logged out successfully.", "warning");
+        this.renderAll();
       }
-      this.renderAuth();
+    });
+  }
+
+  _setupLandingAuth() {
+    // Landing Google Login Trigger
+    document.getElementById('landing-login-btn').addEventListener('click', () => {
+      this.currentUser = {
+        name: "Dr. Balaji S",
+        email: "balaji.s@sugr.ai",
+        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
+      };
+      this.showToast("Logged in successfully with Google SSO!", "success");
+      this.renderAll();
+    });
+    
+    // Landing Magic Link Form Submit Trigger
+    document.getElementById('btn-magic-login').addEventListener('click', () => {
+      const emailInput = document.getElementById('landing-email');
+      const passwordInput = document.getElementById('landing-password');
+      
+      if (!emailInput.value || !passwordInput.value) {
+        this.showToast("Please complete email and credential fields.", "error");
+        return;
+      }
+      
+      this.currentUser = {
+        name: emailInput.value.split('@')[0],
+        email: emailInput.value,
+        avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80"
+      };
+      
+      this.showToast("Verification code approved. Logged in successfully!", "success");
+      emailInput.value = '';
+      passwordInput.value = '';
+      this.renderAll();
     });
   }
 
@@ -916,6 +953,18 @@ class ViewController {
 
   // Master Render switchboard
   async renderAll() {
+    const landingView = document.getElementById('auth-landing-view');
+    const appContainer = document.querySelector('.app-container');
+    
+    if (!this.currentUser) {
+      landingView.style.display = 'flex';
+      appContainer.style.display = 'none';
+      return;
+    }
+    
+    landingView.style.display = 'none';
+    appContainer.style.display = 'flex';
+    
     this.renderAuth();
     
     if (this.activeTab === 'dashboard') {

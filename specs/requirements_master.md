@@ -26,6 +26,13 @@ BUSINESS SIDE                          TECHNICAL SIDE
 [TASK]      ============ Maps to ====> [FUNCTIONALITY] (Smallest testable code units)
 ```
 
+### C. Spec-Driven Feature-Addition Protocol (Absolute Rule)
+No design, coding, or editing task for a new feature can begin without first registering it in the requirements master file and extracting its child specifications. The exact protocol is:
+1. **Business Definition**: Register the request under the Business side hierarchy (Epic ➔ User Story ➔ Task) inside [requirements_master.md](file:///c:/work/personal/agenticAI/multi-agent/TrackMySugr/specs/requirements_master.md).
+2. **Technical Mapping**: Extract the corresponding Technical side hierarchy (Module ➔ Feature ➔ Functionality) inside [requirements_master.md](file:///c:/work/personal/agenticAI/multi-agent/TrackMySugr/specs/requirements_master.md).
+3. **Task Specification**: Create a dedicated markdown spec file under `specs/` (e.g. `specs/02_landing_login.md`) specifying the exact inputs, UI layouts, logic functions, and verification steps.
+4. **Code Execution**: Perform code edits and verify functionality only after steps 1–3 are committed and validated.
+
 ---
 
 ## 2. Core Hierarchy Definition (Modules & Features)
@@ -72,6 +79,11 @@ Below is the complete hierarchy split representing all requirements discussed to
 - **Feature 02: Timestamp-Based Synchronization (Story: Offline Sync)**
   - *Functionality 04.02.01*: Perform database upserts (insert-or-update) using local timestamp keys as the unique identifier.
   - *Functionality 04.02.02*: Handle query errors, displaying warnings to the user if sync attempts fail.
+- **Feature 03: Landing and Authentication Page (Story: Landing & Authentication Screen)**
+  - *Functionality 04.03.01*: Render a premium landing page explaining app value propositions (AI nutrition estimation, craving calculator, trend reports) for unauthenticated users.
+  - *Functionality 04.03.02*: Display a visually striking login/signup panel with a Google SSO button and magic-link fallback.
+  - *Functionality 04.03.03*: Enforce authentication checks, blocking access to all tracker views and redirecting anonymous users to the landing/login view.
+
 
 ### Module 05: Reports & Notifications (Epic: Medical Reports)
 *Description: Summary report generation and email stubs.*

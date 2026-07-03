@@ -10,7 +10,73 @@
 </head>
 <body>
 
-  <div class="app-container">
+  <!-- Authentication Landing View -->
+  <div id="auth-landing-view">
+    <div class="landing-hero-section">
+      <div class="landing-brand">
+        <div class="landing-logo-icon">S</div>
+        <div class="landing-logo-text">
+          <h2>TrackMySugr</h2>
+        </div>
+      </div>
+      
+      <h1 class="landing-tagline">Your Smart AI Metabolic Companion</h1>
+      <p class="landing-description">
+        Track your blood glucose levels, analyze meal photo ingredients using model-agnostic AI, and calculate safe craving portions using predictive clinical algorithms. Absolute local privacy by default.
+      </p>
+      
+      <div class="landing-cards-container">
+        <div class="teaser-card">
+          <div class="teaser-icon"><i class="fa-solid fa-utensils"></i></div>
+          <h4>AI Meal Scanner</h4>
+          <p>Instantly estimate portion sizes, calories, and carbohydrates from meal photos.</p>
+        </div>
+        <div class="teaser-card">
+          <div class="teaser-icon"><i class="fa-solid fa-chart-line"></i></div>
+          <h4>Glycemic Analytics</h4>
+          <p>Monitor blood sugar trends, Time-in-Range (TIR), and insulin sensitivity curves.</p>
+        </div>
+        <div class="teaser-card">
+          <div class="teaser-icon"><i class="fa-solid fa-cookie-bite"></i></div>
+          <h4>Craving Advisor</h4>
+          <p>Solve safe ingestion portion weights matching your active insulin and physical steps.</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="landing-auth-section">
+      <div class="login-card">
+        <h3>Welcome Back</h3>
+        <p>Access your personalized metabolic tracking workspace.</p>
+        
+        <button class="btn-submit" id="landing-login-btn">
+          <i class="fa-brands fa-google"></i> Login with Google
+        </button>
+        
+        <div class="login-divider">or use email login</div>
+        
+        <form id="landing-magic-form" onsubmit="return false;">
+          <div class="form-group">
+            <label for="landing-email">Email Address</label>
+            <input type="email" id="landing-email" class="input-control" placeholder="name@domain.com" required>
+          </div>
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="landing-password">Password / OTP Code</label>
+            <input type="password" id="landing-password" class="input-control" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn-submit" id="btn-magic-login">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to Workspace
+          </button>
+        </form>
+        
+        <p style="font-size: 0.7rem; color: var(--text-muted); text-align: center; margin-top: 1.5rem; line-height: 1.4;">
+          *By logging in, you agree to local data caching. Meal image analysis metadata is stripped client-side to enforce total clinical anonymity.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container" style="display: none;">
     
     <!-- Sidebar Navigation -->
     <aside class="sidebar">
